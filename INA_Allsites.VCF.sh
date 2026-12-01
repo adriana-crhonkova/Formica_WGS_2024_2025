@@ -42,6 +42,17 @@ grep -Fvx -f matched.bam.list Ref.bam.list
 
 ##### check manually which samples are in the dataset but removed in the following script
 # 110-FaquH, RN418, 105-FaquH, 54-Frufa, s353, s354, RN421, RN425, RN426, RN422 
+# 105-FaquH, X, 54-Frufa, X, RN418, RN421, RN422, RN425, RN426, s353, s354
+
+## Seems that Ina did not use samples:
+# /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/bam_final/Ref_121_nodupl_wRG_clip.bam
+# /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/bam_final/Ref_RN417_nodupl_wRG_clip.bam
+
+## And I am missing:
+# 110-FaquH
+
+
+
 
 
 ## DOUBLE CHECK THE FOLLOWING PART BEFORE RUNNIG IT
