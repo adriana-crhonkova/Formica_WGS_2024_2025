@@ -48,6 +48,8 @@ grep -Fvx -f matched.bam.list Ref.bam.list
 # /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/bam_final/Ref_121_nodupl_wRG_clip.bam
 # /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/bam_final/Ref_RN417_nodupl_wRG_clip.bam
 
+# "Here only RN417 and 121 are excluded as they were not in the SNP calling anyway due to bad sequencing data quality" (Ina's script)
+
 ## And I am missing:
 # 110-FaquH
 
