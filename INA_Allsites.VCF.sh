@@ -180,10 +180,6 @@ sacct -M biohpc_gen -j 4307890 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,Exi
 
 
 
-
-# NOT EDITED YET
-
-
 # 40.allsites_vcf_concat_rmdup.sh
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
 #!/bin/bash -l
