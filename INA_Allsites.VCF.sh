@@ -52,18 +52,16 @@ grep -Fvx -f matched.bam.list Ref.bam.list
 
 ## And I am missing:
 # 110-FaquH
+# The sample is not uploaded at ENA
 
-
-
-
-
-## DOUBLE CHECK THE FOLLOWING PART BEFORE RUNNIG IT
+# remove samples Ina did not use
+grep -v -E 'Ref_121_nodupl_wRG_clip.bam|Ref_RN417_nodupl_wRG_clip.bam' Ref.bam.list > Ref.bam.Ina.list
+# total 102 samples
 
 
 # get scaffold list (done previously)
 #cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/Reference_Genome
 #grep -i '^>.*scaffold' Formica_hybrid_v1_wFhyb_Sapis.fa | grep -viE 'scaffold(00|03)' | sed 's/^>//' > scaffold_no0300.list
-
 
 # 53.allsites_vcf_highcovsamples_mac2.sh
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
@@ -101,7 +99,7 @@ echo "Writing gvcf for ${scaffold} ..."
 
 # bcftools call -m retains also monomorphic sites, which is needed for generation of all sites vcf
 bcftools mpileup -f $REF/Formica_hybrid_v1_wFhyb_Sapis.fa \
-  -b /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/Ref.bam.list \
+  -b /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/Ref.bam.Ina.list \
   -r ${scaffold} | bcftools call -m -Oz -f GQ -o /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/raw/${scaffold}_allsamples_INA.vcf.gz
 
 # Set DP thresholds & filter missing data
@@ -114,8 +112,9 @@ bcftools mpileup -f $REF/Formica_hybrid_v1_wFhyb_Sapis.fa \
 
 #### Here Ina used sample count 103 but she filters 10 samples out and in her final sample list she has 94 samples. In the paper she metions the final dataset had 93 samples ...
 
-mindp=206 #2*103
-maxdp=3193 #31*103
+# correct back to 103 once having the 110 sample available
+mindp=204 #2*102
+maxdp=3162 #31*102
 
 echo "Filtering gvcf ..."
 bcftools view -Ou ${scaffold}_allsamples_INA.vcf.gz | bcftools filter -e "DP < ${mindp} | DP > ${maxdp}" --set-GTs . -Oz > ${scaffold}_allsamples_INA_meanDP${mindp}-${maxdp}.vcf.gz &&
@@ -177,7 +176,7 @@ rm -f ${scaffold}_highcovsamples_INA_meanDP${mindp}-${maxdp}*
 echo "${scaffold} DONE"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4233970 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4307890 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
 
@@ -189,8 +188,8 @@ sacct -M biohpc_gen -j 4233970 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,Exi
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
 #!/bin/bash -l
 #SBATCH -J allsites_vcf_concat_rmdup
-#SBATCH -o /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/logs/allsites_vcf_concat_rmdup_%j_%a.out
-#SBATCH -e /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/logs/allsites_vcf_concat_rmdup_%j_%a.err
+#SBATCH -o /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/logs/INA_allsites_vcf_concat_rmdup_%j_%a.out
+#SBATCH -e /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/logs/INA_allsites_vcf_concat_rmdup_%j_%a.err
 #SBATCH -t 12:00:00
 #SBATCH --clusters=biohpc_gen
 #SBATCH --partition=biohpc_gen_normal
@@ -213,56 +212,56 @@ echo "Making a list of vcfs"
 
 # Combine VCFs
 #ls *allsamples_filtered.vcf.gz > all_filtered_vcfs.list
-ls *_highcovsamples_filtered.vcf.gz > highcovsamples_filtered_vcfs.list
+ls *_highcovsamples_INA_filtered.vcf.gz > highcovsamples_INA_filtered_vcfs.list
 
 echo "Combining vcfs"
 
 bcftools concat \
 --allow-overlaps \
--f highcovsamples_filtered_vcfs.list \
--Oz > ../highcovsamples_filtered.vcf.gz
+-f highcovsamples_INA_filtered_vcfs.list \
+-Oz > ../highcovsamples_INA_filtered.vcf.gz
 
-tabix ../highcovsamples_filtered.vcf.gz
+tabix ../highcovsamples_INA_filtered.vcf.gz
 
 echo "Combining vcfs DONE"
 
 # Filter out duplicate sites from the all-sites vcf highcovsamples_filtered.vcf.gz 
 
-VCFIN=/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_filtered.vcf.gz
+VCFIN=/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_INA_filtered.vcf.gz
 
-echo "counting the initial number of sites in highcovsamples_filtered.vcf.gz ..."
+echo "counting the initial number of sites in highcovsamples_INA_filtered.vcf.gz ..."
 bcftools index -n $VCFIN
 
 #Filter out duplicate sites (achieve this by filtering out all that are mnp's and not homozygous "ref" or "snp" type)
 
-echo "counting the amount of duplicates in highcovsamples_filtered.vcf.gz (divide this number by two)..."
+echo "counting the amount of duplicates in highcovsamples_INA_filtered.vcf.gz (divide this number by two)..."
 echo $VCFIN
 gunzip -c $VCFIN | cut -f2 | uniq -D | wc -l
 
 #Keep only sites hom for reference allele or snps
-bcftools filter --threads 8 -Oz -e 'TYPE!="ref" && TYPE!="snp"' -m+ $VCFIN > highcovsamples_filtered_noindels.vcf.gz
-bcftools index -t highcovsamples_filtered_noindels.vcf.gz
+bcftools filter --threads 8 -Oz -e 'TYPE!="ref" && TYPE!="snp"' -m+ $VCFIN > highcovsamples_INA_filtered_noindels.vcf.gz
+bcftools index -t highcovsamples_INA_filtered_noindels.vcf.gz
 
 echo "counting how many sites remain after TYPEref and TYPEsnp filtering..."
-bcftools index -n highcovsamples_filtered_noindels.vcf.gz
+bcftools index -n highcovsamples_INA_filtered_noindels.vcf.gz
 
 echo "counting how many duplicates are left (divide the number by two)..."
-gunzip -c highcovsamples_filtered_noindels.vcf.gz | cut -f2 | uniq -D | wc -l
+gunzip -c highcovsamples_INA_filtered_noindels.vcf.gz | cut -f2 | uniq -D | wc -l
 
-echo "checking examples of what kind of variants they are - mnps? look at these coordinates in the highcovsamples_filtered_noindels.vcf.gz file..."
-gunzip -c highcovsamples_filtered_noindels.vcf.gz | grep "Scaffold01" | cut -f2 | uniq -D | sed -n '1,10p'     # e.g. xx, yy, zz
+echo "checking examples of what kind of variants they are - mnps? look at these coordinates in the highcovsamples_INA_filtered_noindels.vcf.gz file..."
+gunzip -c highcovsamples_INA_filtered_noindels.vcf.gz | grep "Scaffold01" | cut -f2 | uniq -D | sed -n '1,10p'     # e.g. xx, yy, zz
 #bcftools view -H -r Scaffold01:5047119 highcovsamples_filtered_noindels.vcf.gz #They are mnps
 
 #Always the first one is the snp and the second one mnp. Remove all second instances
 echo "removing all second instances of duplicate sites (expecting the first ones to be the real snps)..."
-bcftools norm --rm-dup all --threads 8 -Oz highcovsamples_filtered_noindels.vcf.gz > highcovsamples_filtered_noindels_rmdup.vcf.gz
-bcftools index -t highcovsamples_filtered_noindels_rmdup.vcf.gz
+bcftools norm --rm-dup all --threads 8 -Oz highcovsamples_INA_filtered_noindels.vcf.gz > highcovsamples_INA_filtered_noindels_rmdup.vcf.gz
+bcftools index -t highcovsamples_INA_filtered_noindels_rmdup.vcf.gz
 
 echo "counting how many sites remain after duplicate filtering (add to this the initial #of duplicates - does it match with the input vcf site count?) ..."
-bcftools index -n highcovsamples_filtered_noindels_rmdup.vcf.gz 
+bcftools index -n highcovsamples_INA_filtered_noindels_rmdup.vcf.gz 
 
 echo "counting how many duplicates remain (divide by two)..."
-gunzip -c highcovsamples_filtered_noindels_rmdup.vcf.gz | cut -f2 | uniq -D | wc -l
+gunzip -c highcovsamples_INA_filtered_noindels_rmdup.vcf.gz | cut -f2 | uniq -D | wc -l
 
 echo "DONE"
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
