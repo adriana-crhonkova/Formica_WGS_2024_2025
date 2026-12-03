@@ -34,3 +34,10 @@ pixy --stats pi dxy fst \
 --n_cores 8
 
 echo "Done"
+
+
+
+sacct -M biohpc_gen -j 4309141 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+
+
+
