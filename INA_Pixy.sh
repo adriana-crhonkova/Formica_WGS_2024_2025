@@ -27,7 +27,7 @@ echo "Starting pixy"
 
 pixy --stats pi dxy fst \
 --vcf /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_INA_filtered_noindels_rmdup.vcf.gz \
---populations groupfiles/Fin_5ind_species_Ina.tab \
+--populations groupfiles/Fin_5ind_species_Ina_fixed.tab \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix Fin_5ind_species_Ina_sameSNPdataset \
@@ -37,7 +37,7 @@ echo "Done"
 
 
 
-sacct -M biohpc_gen -j 4309141 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4309573 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
 
