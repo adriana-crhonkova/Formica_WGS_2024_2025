@@ -180,7 +180,7 @@ sacct -M biohpc_gen -j 4308526 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,Exi
 
 
 
-# 40.allsites_vcf_concat_rmdup.sh
+# 54.allsites_vcf_concat_rmdup.sh
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
 #!/bin/bash -l
 #SBATCH -J allsites_vcf_concat_rmdup
@@ -261,6 +261,6 @@ gunzip -c highcovsamples_INA_filtered_noindels_rmdup.vcf.gz | cut -f2 | uniq -D 
 
 echo "DONE"
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4308919 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
