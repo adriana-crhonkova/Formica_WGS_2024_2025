@@ -122,8 +122,8 @@ bcftools index -t ${scaffold}_allsamples_INA_meanDP${mindp}-${maxdp}.vcf.gz
 
 # Removing individuals which had in freebayes SNP calling more than 50% missingness
 echo "Removing low coverage individuals ..."
-vcftools --gzvcf ${scaffold}_allsamples_INA_meanDP${mindp}-${maxdp}.vcf.gz  --remove-indv 121-Fprat --remove-indv RN417 --remove-indv 105-FaquH \
---remove-indv s353 --remove-indv 54-Frufa --remove-indv RN418 --remove-indv s354 \
+vcftools --gzvcf ${scaffold}_allsamples_INA_meanDP${mindp}-${maxdp}.vcf.gz  --remove-indv RN418 --remove-indv 105-FaquH --remove-indv 54-Frufa \
+--remove-indv s353 --remove-indv s354 --remove-indv RN421 --remove-indv RN425 --remove-indv RN426 --remove-indv RN422 \
 --recode --recode-INFO-all --stdout | bgzip > ${scaffold}_highcovsamples_INA_meanDP${mindp}-${maxdp}.vcf.gz
 bcftools index -t ${scaffold}_highcovsamples_INA_meanDP${mindp}-${maxdp}.vcf.gz
 
@@ -176,7 +176,7 @@ rm -f ${scaffold}_highcovsamples_INA_meanDP${mindp}-${maxdp}*
 echo "${scaffold} DONE"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4307890 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4308526 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
 
