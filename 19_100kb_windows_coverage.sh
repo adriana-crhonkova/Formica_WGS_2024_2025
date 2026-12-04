@@ -430,7 +430,7 @@ for i in *regions.bed.gz; do
 done
 
 #paste region info as the first column
-zcat Ref_102_overlap_correction.regions.bed.gz | awk -v OFS='\t' '{print $1, $2, $3}' > 1stcol.txt #extract region info
+zcat LMUF_00010a.merged_overlap_correction.regions.bed.gz | awk -v OFS='\t' '{print $1, $2, $3}' > 1stcol.txt #extract region info
 paste 1stcol.txt output.txt > mosdepth_highcovinds_100kb_regions_depth.txt
 rm 1stcol.txt output.txt
 
@@ -440,9 +440,12 @@ grep -v -e mtDNA -e wFhyb -e Spiroplasma -e Scaffold00 -e Scaffold03 mosdepth_hi
 
 
 sort ind_cov.list >  ind_cov_sorted.list
-sort Fin_5ind_species_fixed.tab > Fin_5ind_species_fixed_sorted.tab
+sort Bav_5ind_species_fixed.tab > Bav_5ind_species_fixed_sorted.tab
 
-paste ind_cov_sorted.list <(cut -f2 Fin_5ind_species_fixed_sorted.tab) > ind_cov_species.list
+paste ind_cov_sorted.list <(cut -f2 Bav_5ind_species_fixed_sorted.tab) > ind_cov_species.list
 # !!! ind_cov_species.list is not in the same order as samples in the mosdepth_highcovinds_100kb_regions_depth_coreregions.txt !!!
 # !!! correct sample order is at ind_cov.list
 
+scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species/mosdepth_highcovinds_100kb_regions_depth_coreregions.txt .
+scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species/ind_cov_species.list .
+scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species/ind_cov.list .
