@@ -329,7 +329,120 @@ scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WG
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Fin_5ind_species_Ina/ind_cov.list .
 
 
+# ______________________________________________________________________________________________________________________________________________________________________
+# ______________________________________________________________________________________________________________________________________________________________________
+# Coverage for Bavarian samples
+
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp
+mkdir Bav_5ind_species
+
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
+cp Bav_5ind_species_fixed.tab /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species/Bav_5ind_species_fixed.tab
+
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species
+cut -f1 Bav_5ind_species_fixed.tab > nodupl_highcovinds.list
+
+## The list
+LMUF_00548a.merged
+LMUF_00226a.merged
+LMUF_00523a.merged
+LMUF_00510a.merged
+LMUF_00020a.merged
+LMUF_00035a.merged
+LMUF_00027a.merged
+LMUF_00237a.merged
+LMUF_00202a.merged
+LMUF_00012a.merged
+LMUF_00525a.merged
+LMUF_00400c.merged
+LMUF_00324c.merged
+LMUF_00132b.merged
+LMUF_00430c.merged
+LMUF_00025a.merged
+LMUF_00010a.merged
+LMUF_00041a.merged
+LMUF_00118c.merged
+LMUF_00407b.merged
+
+### Compute sequencing depth per sample (after duplicate removal)
+
+# 56.mosdepth_highcovinds.sh
+# ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
+
+#!/bin/bash -l
+#SBATCH -J mosdepth_highcovinds
+#SBATCH -o /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/logs/mosdepth_highcovinds_%j.out
+#SBATCH -e /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/logs/mosdepth_highcovinds_%j.err
+#SBATCH -t 04:00:00
+#SBATCH --clusters=biohpc_gen
+#SBATCH --partition=biohpc_gen_normal
+#SBATCH --array=1-20
+#SBATCH --ntasks 1
+#SBATCH --mem-per-cpu=4GB
+#SBATCH --mail-user ada.crhonkova@seznam.cz
+#SBATCH --mail-type=END,FAIL
+
+# set the script to stop immediately if any command fails or any part of a pipeline fails, preventing silent errors and corrupted results
+set -eo pipefail
+
+# Load environment mosdepth
+eval "$(mamba shell hook --shell bash)"
+mamba activate /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/mamba_envs/mosdepth
+
+
+BAMDIR=/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/bam_final/
+FINALDIR=/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species
+NAMELIST=/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species/nodupl_highcovinds.list
+
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species
+
+# Get sample ID
+sample=$(sed -n "$SLURM_ARRAY_TASK_ID"p $NAMELIST)
+
+echo "Processing sample: ${sample}"
+
+mosdepth -t 1 -b 100000 -n $FINALDIR/${sample}_overlap_correction $BAMDIR/$sample"_nodupl_wRG_clip.bam"
+
+echo "Finished sample: ${sample}"
+
+# ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
+sacct -M biohpc_gen -j 4309718 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
 
+
+### Get average coverage per each window ----------------
+
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/02.BAM/cov_highcovInds_5perSp/Bav_5ind_species
+
+
+### NOT EDITED YET
+
+
+#paste per region coverage data for all pixy samples
+touch output.txt
+touch ind_cov.list
+for i in *regions.bed.gz; do
+    zcat "$i" | awk -v OFS='\t' '{print $4}' | paste - output.txt > temp_output.txt
+    mv temp_output.txt output.txt
+    echo "Processed $i"
+    echo $i >> ind_cov.list
+done
+
+#paste region info as the first column
+zcat Ref_102_overlap_correction.regions.bed.gz | awk -v OFS='\t' '{print $1, $2, $3}' > 1stcol.txt #extract region info
+paste 1stcol.txt output.txt > mosdepth_highcovinds_100kb_regions_depth.txt
+rm 1stcol.txt output.txt
+
+#remove regions that are not used: mitchondria (mtDNA), Wolbachia (wFhyb*), and Spiroplasma (Spiroplasma*), as well as Scaffold00 and Scaffold03
+grep -v -e mtDNA -e wFhyb -e Spiroplasma -e Scaffold00 -e Scaffold03 mosdepth_highcovinds_100kb_regions_depth.txt > mosdepth_highcovinds_100kb_regions_depth_coreregions.txt
+# rm mosdepth_highcovinds_100kb_regions_depth.txt
+
+
+sort ind_cov.list >  ind_cov_sorted.list
+sort Fin_5ind_species_fixed.tab > Fin_5ind_species_fixed_sorted.tab
+
+paste ind_cov_sorted.list <(cut -f2 Fin_5ind_species_fixed_sorted.tab) > ind_cov_species.list
+# !!! ind_cov_species.list is not in the same order as samples in the mosdepth_highcovinds_100kb_regions_depth_coreregions.txt !!!
+# !!! correct sample order is at ind_cov.list
 
