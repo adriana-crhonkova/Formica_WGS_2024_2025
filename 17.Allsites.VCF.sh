@@ -309,3 +309,16 @@ sacct -M biohpc_gen -j 4250496 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,Exi
 # 193334584 - 9213 = 193325371 - agrees with the final number after duplicate removal
 
 
+#### We decided to remove HWE filter and therefore I will rerun everything 
+### the files with HWE filter will be renamed
+
+# test that the names are going to be changed correctly
+for f in highcovsamples_filtered*.vcf.gz*; do
+    echo mv -- "$f" "hwe-filt_$f"
+done
+
+
+
+
+
+
