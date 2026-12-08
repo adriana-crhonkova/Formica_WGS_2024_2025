@@ -318,6 +318,10 @@ for f in highcovsamples_filtered*.vcf.gz*; do
 done
 
 
+for f in highcovsamples_filtered*.vcf.gz*; do
+    mv -- "$f" "hwe-filt_$f"
+done
+
 
 
 
