@@ -19,7 +19,7 @@ cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/Reference_Genome
 grep -i '^>.*scaffold' Formica_hybrid_v1_wFhyb_Sapis.fa | grep -viE 'scaffold(00|03)' | sed 's/^>//' > scaffold_no0300.list
 
 
-# 39.allsites_vcf_highcovsamples_mac2.sh
+# 57.allsites_vcf_highcovsamples_mac2.sh
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
 
 #!/bin/bash -l
@@ -130,7 +130,7 @@ rm -f ${scaffold}_highcovsamples_meanDP${mindp}-${maxdp}*
 echo "${scaffold} DONE"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4324966 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 # 40.allsites_vcf_concat_rmdup.sh
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
