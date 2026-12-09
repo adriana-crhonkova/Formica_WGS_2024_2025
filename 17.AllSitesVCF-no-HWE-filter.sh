@@ -132,7 +132,7 @@ echo "${scaffold} DONE"
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
 sacct -M biohpc_gen -j 4324966 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
-# 40.allsites_vcf_concat_rmdup.sh
+# 58.allsites_vcf_concat_rmdup.sh
 # ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
 #!/bin/bash -l
 #SBATCH -J allsites_vcf_concat_rmdup
@@ -177,6 +177,9 @@ echo "Combining vcfs DONE"
 
 VCFIN=/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_filtered.vcf.gz
 
+# change directory
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/
+
 echo "counting the initial number of sites in highcovsamples_filtered.vcf.gz ..."
 bcftools index -n $VCFIN
 
@@ -213,5 +216,5 @@ gunzip -c highcovsamples_filtered_noindels_rmdup.vcf.gz | cut -f2 | uniq -D | wc
 
 echo "DONE"
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4328657 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
