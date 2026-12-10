@@ -218,3 +218,30 @@ echo "DONE"
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
 sacct -M biohpc_gen -j 4328657 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
+
+counting the initial number of sites in highcovsamples_filtered.vcf.gz ...
+196306707
+counting the amount of duplicates in highcovsamples_filtered.vcf.gz (divide this number by two)...
+/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_filtered.vcf.gz
+599612
+counting how many sites remain after TYPEref and TYPEsnp filtering...
+196009127
+counting how many duplicates are left (divide the number by two)...
+18682
+checking examples of what kind of variants they are - mnps? look at these coordinates in the highcovsamples_filtered_noindels.vcf.gz file...
+44402
+44402
+44426
+44426
+51557
+51557
+113079
+113079
+145465
+145465
+removing all second instances of duplicate sites (expecting the first ones to be the real snps)...
+counting how many sites remain after duplicate filtering (add to this the initial #of duplicates - does it match with the input vcf site count?) ...
+195999786
+counting how many duplicates remain (divide by two)...
+0
+DONE
