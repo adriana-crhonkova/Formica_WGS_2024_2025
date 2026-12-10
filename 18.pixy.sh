@@ -86,26 +86,21 @@ pixy --stats pi dxy fst \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix Bav_5ind_species \
---n_cores 8
+--n_cores 8 \
+--fst_components
 
 echo "Done"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4254687 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
-
-# the job failed, but because I was missing "\" after --output_folder path and therefore flags under it were not part of the pixy flags.
-# I renamed the output files with the --output_prefix Bav_5ind_species
-## Run time  02:44:31 -> 5 hours should be enough
-## Used memory 275664K = 275,664 MB -> 2GB should be enough
-
-# new run with correct samples (the least missing data), the wrong (randomly chosen) moved to run1_wrong_samples
-sacct -M biohpc_gen -j 4258695 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j 4329363 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/Bav_5ind_species_dxy.txt .
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/Bav_5ind_species_fst.txt .
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/Bav_5ind_species_pi.txt .
 
+
+#### TO BE RERUN WITH NEW DATASET WITHOUT HWE FILTER
 
 # _________________________________________________________________________________________________________________________________________________
 ## Comparisons between species from different locations (Finland X Bavaria)
@@ -199,7 +194,8 @@ pixy --stats pi dxy fst \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix BavXFin_5ind_aquilonia \
---n_cores 8
+--n_cores 8 \
+--fst_components
 
 echo "Done"
 
@@ -263,7 +259,8 @@ pixy --stats pi dxy fst \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix BavXFin_5ind_rufa \
---n_cores 8
+--n_cores 8 \
+--fst_components
 
 echo "Done"
 
@@ -391,7 +388,8 @@ pixy --stats pi dxy fst \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix BavXSwiss_5ind_pol \
---n_cores 8
+--n_cores 8 \
+--fst_components
 
 echo "Done"
 
@@ -476,7 +474,8 @@ pixy --stats pi dxy fst \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix Fin_5ind_species \
---n_cores 8
+--n_cores 8 \
+--fst_components
 
 echo "Done"
 
@@ -564,7 +563,8 @@ pixy --stats pi dxy fst \
 --window_size 100000 \
 --output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
 --output_prefix Fin_5ind_species_Ina \
---n_cores 8
+--n_cores 8 \
+--fst_components
 
 echo "Done"
 
