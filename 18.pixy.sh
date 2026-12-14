@@ -1,4 +1,6 @@
 #Adjusted from Ina Satokagas https://github.com/isatok/Wood_ant_local_genomic_patterns/blob/main/Pixy/1_allsites_vcf.sh
+# Using the same Finnish/Swiss samples as used in Satokangas et al., 2026
+# Using all-variant dataset without HWE filter!
 
 #### This script is to compute local Pi, Dxy and Fst estimates with PIXY ####
 
@@ -8,10 +10,11 @@ mkdir /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/p
 
 cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy
 
-### 1. Prepare group files for PIXY ------
-
+# __________________________________________________________________________________________________________________________________________________
 # DATASET 1 - Bavaria between species comparisons
 ## The samples were chosen based on the least missing data + each from different location
+
+### 1. Prepare group files for PIXY ------
 
 cd groupfiles
 vi Bav_5ind_species.tab
@@ -102,37 +105,98 @@ scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WG
 
 #### TO BE RERUN WITH NEW DATASET WITHOUT HWE FILTER
 
-# _________________________________________________________________________________________________________________________________________________
+# _____________________________________________________________________________________________________________________________________________________________________________________
+# DATASET 2 - Finland (F. polyctena from Switzerland) - using the same samples as in Satokangas et al., 2026
+
+### 1. Prepare group files for PIXY ------
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
+
+vi Fin_5ind_species.tab
+# insert following
+
+104-Faqu        aqu
+106-Faqu        aqu
+107-Faqu        aqu
+44-FaquH        aqu
+109-Faqu        aqu
+108-Flug        lug
+113-Flug        lug
+115-Flug        lug
+11-Flug         lug
+124-Flug        lug
+16-Frufa        rufa
+26-Frufa        rufa
+37-Frufa        rufa
+102-Frufa       rufa
+72-Frufa        rufa
+CAGa_1w         pol
+CBCH1_1w        pol
+CBCH3_1w        pol
+NAZa_1w         pol
+VDa_1w          pol
+
+# Check whether the columns are really separated by tab
+cat -A Fin_5ind_species.tab
+## Expected fortmat LMUF_00005d.merged^Iaq$
+# If some of the output is in format "LMUF_00025a.merged      ru$", run following:
+awk 'BEGIN {OFS="\t"} {$1=$1; print}' \
+Fin_5ind_species.tab \
+> Fin_5ind_species_fixed.tab
+
+# sanity check 
+cat -A Fin_5ind_species_fixed.tab
+rm Fin_5ind_species.tab
+
+### 2. Compute PIXY ------
+# 48.Fin_5ind_species_pixy.sh
+# ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
+
+#!/bin/bash -l
+#SBATCH -J BavXSwiss_5ind_pol_pixy
+#SBATCH -o /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/logs/Fin_5ind_species_pixy_%j.out
+#SBATCH -e /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/logs/Fin_5ind_species_pixy_%j.err
+#SBATCH -t 5:00:00
+#SBATCH --clusters=biohpc_gen
+#SBATCH --partition=biohpc_gen_normal
+#SBATCH --ntasks 8
+#SBATCH --mem=2G
+#SBATCH --mail-user ada.crhonkova@seznam.cz
+#SBATCH --mail-type=END,FAIL
+
+# set the script to stop immediately if any command fails or any part of a pipeline fails, preventing silent errors and corrupted results
+set -eo pipefail
+
+# Load environment
+eval "$(mamba shell hook --shell bash)"
+mamba activate /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/mamba_envs/pixy.env
+
+cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy
+
+echo "Starting pixy"
+
+pixy --stats pi dxy fst \
+--vcf /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_filtered_noindels_rmdup.vcf.gz \
+--populations groupfiles/Fin_5ind_species_fixed.tab \
+--window_size 100000 \
+--output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
+--output_prefix Fin_5ind_species \
+--n_cores 8 \
+--fst_components
+
+echo "Done"
+
+# ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
+sacct -M biohpc_gen -j 4344141 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+
+scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/Fin_5ind_species_*.txt .
+
+
+# _____________________________________________________________________________________________________________________________________________________________
 ## Comparisons between species from different locations (Finland X Bavaria)
 
-# FINNISH SAMPLES (F. polyctena from Switzerland)
-104-Faqu  aq
-44-FaquH	aq
-107-Faqu	aq
-109-Faqu	aq
-106-Faqu	aq
-108-Flug	lu
-124-Flug	lu
-113-Flug	lu
-11-Flug	lu
-56-Flug	lu
-CBCH1_1w	pol
-CBCH2_2w	pol
-VDa_1w	pol
-CBCH3_1w	pol
-NAZa_1w	pol
-16-Frufa	ru
-37-Frufa	ru
-102-Frufa	ru
-26-Frufa	ru
-72-Frufa	ru
+# DATASET 3 - Aquilonia FinXBav
 
-
-
-
-# DATASET 2 - Aquilonia FinXBav
-
-
+### 1. Prepare group files for PIXY ------
 cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
 
 vi BavXFin_5ind_aquilonia.tab
@@ -148,6 +212,8 @@ LMUF_00020a.merged	aq_Bav
 109-Faqu	aq_Fin
 106-Faqu	aq_Fin
 
+
+
 # Check whether the columns are really separated by tab
 cat -A BavXFin_5ind_aquilonia.tab
 ## Expected fortmat LMUF_00005d.merged^Iaq$
@@ -159,7 +225,7 @@ BavXFin_5ind_aquilonia.tab \
 
 # sanity check 
 cat -A BavXFin_5ind_aquilonia_fixed.tab
-
+rm BavXFin_5ind_aquilonia.tab
 
 ### 2. Compute PIXY ------
 # 44.BavXFin_5ind_aquilonia_pixy.sh
@@ -200,27 +266,28 @@ pixy --stats pi dxy fst \
 echo "Done"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4259796 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/BavXFin_5ind_aquilonia_*.txt .
 
-
-# DATASET 3 - Rufa FinXBav
-
+# _____________________________________________________________________________________________________________________________________________________________________________________
+# DATASET 4 - Rufa FinXBav
+### 1. Prepare group files for PIXY ------
 cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
 
 vi BavXFin_5ind_rufa.tab
 # insert following
-LMUF_00025a.merged	ru_bav
-LMUF_00010a.merged	ru_bav
-LMUF_00041a.merged	ru_bav
-LMUF_00118c.merged	ru_bav
-LMUF_00407b.merged	ru_bav
+LMUF_00025a.merged	ru_Bav
+LMUF_00010a.merged	ru_Bav
+LMUF_00041a.merged	ru_Bav
+LMUF_00118c.merged	ru_Bav
+LMUF_00407b.merged	ru_Bav
 16-Frufa	ru_Fin
 37-Frufa	ru_Fin
 102-Frufa	ru_Fin
 26-Frufa	ru_Fin
 72-Frufa	ru_Fin
+
 
 # Check whether the columns are really separated by tab
 cat -A BavXFin_5ind_rufa.tab
@@ -265,13 +332,13 @@ pixy --stats pi dxy fst \
 echo "Done"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4259937 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/BavXFin_5ind_rufa_*.txt .
 
-
-# DATASET 4 - Lugubris FinXBav
-
+# _____________________________________________________________________________________________________________________________________________________________________________________
+# DATASET 5 - Lugubris FinXBav
+### 1. Prepare group files for PIXY ------
 cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
 
 vi BavXFin_5ind_lug.tab
@@ -285,7 +352,8 @@ LMUF_00012a.merged	lu_Bav
 124-Flug	lu_Fin
 113-Flug	lu_Fin
 11-Flug	lu_Fin
-56-Flug	lu_Fin
+115-Flug	lu_Fin
+
 
 # Check whether the columns are really separated by tab
 cat -A BavXFin_5ind_lug.tab
@@ -329,12 +397,12 @@ pixy --stats pi dxy fst \
 echo "Done"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4264421 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/BavXFin_5ind_lug_*.txt .
 
 
 # DATASET 5 - Polyctena SwissXBav
-
+### 1. Prepare group files for PIXY ------
 cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
 
 vi BavXSwiss_5ind_pol.tab
@@ -345,10 +413,11 @@ LMUF_00324c.merged	pol_Bav
 LMUF_00132b.merged	pol_Bav
 LMUF_00430c.merged	pol_Bav
 CBCH1_1w	pol_Swiss
-CBCH2_2w	pol_Swiss
+CAGa_1w	pol_Swiss
 VDa_1w	pol_Swiss
 CBCH3_1w	pol_Swiss
 NAZa_1w	pol_Swiss
+
 
 # Check whether the columns are really separated by tab
 cat -A BavXSwiss_5ind_pol.tab
@@ -394,7 +463,7 @@ pixy --stats pi dxy fst \
 echo "Done"
 
 # ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4264509 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
+sacct -M biohpc_gen -j XXX --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
 
 
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/BavXSwiss_5ind_pol_*.txt .
@@ -402,92 +471,14 @@ scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WG
 
 
 
-# DATASET 6 - Finland
-
-cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/groupfiles
-
-vi Fin_5ind_species.tab
-# insert following
-
-104-Faqu  aq
-44-FaquH	aq
-107-Faqu	aq
-109-Faqu	aq
-106-Faqu	aq
-108-Flug	lu
-124-Flug	lu
-113-Flug	lu
-11-Flug	lu
-56-Flug	lu
-CBCH1_1w	pol
-CBCH2_2w	pol
-VDa_1w	pol
-CBCH3_1w	pol
-NAZa_1w	pol
-16-Frufa	ru
-37-Frufa	ru
-102-Frufa	ru
-26-Frufa	ru
-72-Frufa	ru
-
-# Check whether the columns are really separated by tab
-cat -A Fin_5ind_species.tab
-## Expected fortmat LMUF_00005d.merged^Iaq$
-# If some of the output is in format "LMUF_00025a.merged      ru$", run following:
-awk 'BEGIN {OFS="\t"} {$1=$1; print}' \
-Fin_5ind_species.tab \
-> Fin_5ind_species_fixed.tab
-
-# sanity check 
-cat -A Fin_5ind_species_fixed.tab
-
-### 2. Compute PIXY ------
-# 48.Fin_5ind_species_pixy.sh
-# ------- START OF BASH SCRIPT ----------------------------------------------------------------------------------------
-
-#!/bin/bash -l
-#SBATCH -J BavXSwiss_5ind_pol_pixy
-#SBATCH -o /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/logs/Fin_5ind_species_pixy_%j.out
-#SBATCH -e /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/logs/Fin_5ind_species_pixy_%j.err
-#SBATCH -t 5:00:00
-#SBATCH --clusters=biohpc_gen
-#SBATCH --partition=biohpc_gen_normal
-#SBATCH --ntasks 8
-#SBATCH --mem=2G
-#SBATCH --mail-user ada.crhonkova@seznam.cz
-#SBATCH --mail-type=END,FAIL
-
-# set the script to stop immediately if any command fails or any part of a pipeline fails, preventing silent errors and corrupted results
-set -eo pipefail
-
-# Load environment
-eval "$(mamba shell hook --shell bash)"
-mamba activate /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/mamba_envs/pixy.env
-
-cd /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy
-
-echo "Starting pixy"
-
-pixy --stats pi dxy fst \
---vcf /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/highcovsamples_filtered_noindels_rmdup.vcf.gz \
---populations groupfiles/Fin_5ind_species_fixed.tab \
---window_size 100000 \
---output_folder /dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy \
---output_prefix Fin_5ind_species \
---n_cores 8 \
---fst_components
-
-echo "Done"
-
-# ------- END OF BASH SCRIPT ----------------------------------------------------------------------------------------
-sacct -M biohpc_gen -j 4267213 --format=JobID,Elapsed,MaxRSS,AllocCPUS,State,ExitCode
-
-scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/Fin_5ind_species_*.txt .
 
 
 
+# _____________________________________________________________________________________________________________________________________________________________________________________
 
-# DATASET 7 - Finland same samples as Ina's
+# DATASET 7 - Finland same samples as Ina's, using HWE filtered dataset 
+# The HWE filter was later identified as incorrect as it may filter out diagnostic sites. 
+# All the runs above were rerun with correct no-WHE-filter dataset!
 
 
 
