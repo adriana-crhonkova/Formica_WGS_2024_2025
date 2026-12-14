@@ -103,7 +103,6 @@ scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WG
 scp -r re98maw@cool.hpc.lrz.de:/dss/dsslegfs01/pn73qe/pn73qe-dss-0002/Formica_WGS/WGS_2024_2025/05.gVCF/pixy/Bav_5ind_species_pi.txt .
 
 
-#### TO BE RERUN WITH NEW DATASET WITHOUT HWE FILTER
 
 # _____________________________________________________________________________________________________________________________________________________________________________________
 # DATASET 2 - Finland (F. polyctena from Switzerland) - using the same samples as in Satokangas et al., 2026
